@@ -120,9 +120,9 @@ const KINDS = {stock:"Stocks", bond:"Bonds", cash:"Cash and money market", metal
 // The index each fund tracks. Filings don't include it, so add a line here for each new fund. "" means actively managed.
 const INDEX = {};
 for (const line of `
-S&P 500: FXAIX VOO VFIAX IVV SPY SWPPX
+S&P 500: FXAIX VOO VFIAX IVV SPY SWPPX PRUIX TISPX SPLG SPYM
 S&P 500 Equal Weight: RSP
-S&P MidCap 400: MDY
+S&P MidCap 400: MDY IJH
 S&P Total Market: ITOT
 S&P US Dividend Growers: VIG
 S&P Technology Select Sector: XLK
@@ -142,13 +142,13 @@ Fidelity US Total Investable Market: FZROX
 Fidelity US Large Cap: FNILX
 Fidelity US Extended Market: FZIPX
 Fidelity Global ex US: FZILX
-Russell 1000 Growth: FSPGX IWF
-Russell 1000 Value: FLCOX IWD
+Russell 1000 Growth: FSPGX IWF VONG SWLGX
+Russell 1000 Value: FLCOX IWD VONV SWLVX
 Russell 1000 Technology Capped: IYW
-Russell Midcap: FSMDX
-Russell 2000: FSSNX IWM
+Russell Midcap: FSMDX IWR SWMCX
+Russell 2000: FSSNX IWM VTWO SWSSX
 Nasdaq-100: QQQ QQQM
-MSCI EAFE: FSPSX EFA SWISX
+MSCI EAFE: FSPSX EFA SWISX TCIEX
 MSCI EAFE IMI: IEFA
 MSCI ACWI ex USA IMI: FTIHX IXUS
 MSCI Emerging Markets: FPADX EEM
@@ -156,7 +156,7 @@ MSCI Emerging Markets IMI: IEMG
 MSCI USA Quality: QUAL
 MSCI USA Minimum Volatility: USMV
 MSCI US IMI Technology 25/50: FTEC VGT
-MSCI US IMI Real Estate 25/50: VNQ
+MSCI US IMI Real Estate 25/50: VNQ FSRNX
 FTSE Global All Cap: VT
 FTSE Global All Cap ex US: VXUS VTIAX
 FTSE Developed ex US All Cap: VEA
@@ -165,13 +165,74 @@ FTSE Emerging Markets All Cap: VWO
 FTSE High Dividend Yield: VYM
 NYSE Semiconductor: SOXX
 MVIS US Listed Semiconductor 25: SMH
-Bloomberg US Aggregate Bond: FXNAX AGG
-Bloomberg US Aggregate Float Adjusted: BND VBTLX
+Bloomberg US Aggregate Bond: FXNAX AGG SCHZ SWAGX
+Bloomberg US Aggregate Float Adjusted: BND VBTLX VTBIX
 Bloomberg Global Aggregate ex-USD: BNDX
 Bloomberg US 5-10 Year Corporate Bond: VCIT
-Bloomberg US TIPS: SCHP
-: FCNTX FBGRX FSELX FBALX VWELX ARKK DFAC AVUV JEPI
+Bloomberg US TIPS: SCHP FIPDX
+S&P 500 Growth: IVW SPYG
+S&P 500 Value: IVE SPYV
+S&P 100: OEF
+S&P SmallCap 600: IJR
+S&P Completion: VXF
+S&P Composite 1500: SPTM
+S&P Financial Select Sector: XLF
+S&P Health Care Select Sector: XLV
+S&P Energy Select Sector: XLE
+S&P Consumer Discretionary Select Sector: XLY
+S&P Consumer Staples Select Sector: XLP
+S&P Industrial Select Sector: XLI
+S&P Utilities Select Sector: XLU
+S&P Materials Select Sector: XLB
+S&P Communication Services Select Sector: XLC
+S&P Real Estate Select Sector: XLRE
+Dow Jones US Mid-Cap: SCHM
+Dow Jones US Small-Cap: SCHA
+Dow Jones US Large-Cap Value: SCHV
+Schwab 1000: SNXFX
+Morningstar US Large Cap: VV
+Morningstar US Mega Cap: MGC
+Morningstar US Mega Cap Growth: MGK
+Morningstar US Mega Cap Value: MGV
+Morningstar US Mid Cap Growth: VOT
+Morningstar US Mid Cap Value: VOE
+Morningstar US Small Cap Growth: VBK
+Morningstar US Small Cap Value: VBR
+Russell 1000: IWB
+Russell 3000: IWV TIEIX
+Russell Midcap Growth: IWP
+Russell Midcap Value: IWS
+Russell 2000 Growth: IWO
+Russell 2000 Value: IWN
+Nasdaq Composite: FNCMX
+MSCI EAFE Small Cap: SCZ
+MSCI ACWI: ACWI
+MSCI ACWI ex USA: FSGGX
+MSCI World: URTH
+MSCI USA Momentum: MTUM
+MSCI US IMI Health Care 25/50: VHT
+MSCI US IMI Financials 25/50: VFH
+MSCI US IMI Consumer Staples 25/50: VDC
+MSCI US IMI Consumer Discretionary 25/50: VCR
+MSCI US IMI Industrials 25/50: VIS
+MSCI US IMI Energy 25/50: VDE
+MSCI US IMI Utilities 25/50: VPU
+MSCI US IMI Materials 25/50: VAW
+MSCI US IMI Communication Services 25/50: VOX
+FTSE Global Small Cap ex US: VSS
+FTSE Developed Europe All Cap: VGK
+FTSE Developed Asia Pacific All Cap: VPL
+FTSE Emerging Markets: SCHE
+Target date or blended index mix: VTINX VTWNX VTTVX VTHRX VTTHX VFORX VTIVX VFIFX VFFVX VTTSX VLXVX VASGX VSMGX VSCGX VASIX VBIAX FXIFX FIHFX FBIFX FIOFX FIPFX FDEWX
+: FCNTX FBGRX FSELX FBALX VWELX ARKK DFAC AVUV JEPI VPMAX VHCAX VWUAX VGHAX VWIAX VDIGX VWNAX VWNEX VEIRX VEXRX VWILX VTRIX VWEAX VWIUX TRBCX PRGFX PRWCX PRFDX TRVLX PRNHX RPMGX PRDGX PRHSX PRSCX TRRHX TRRCX TRRJX TRRDX TRRKX TRRMX TRRNX AGTHX AIVSX AWSHX ANCFX ABALX AEPGX ANWPX CWGIX AMCPX CAIBX AMECX SMCWX NEWFX ABNDX DODGX DODFX DODIX DODBX PTTRX PIMIX MWTRX FDGRX FLPSX FMAGX FPURX FOCPX FDIVX FSPTX FSPHX FTBFX FAGIX FBND FFFEX FFTHX FFFFX FFFGX FFFHX FDEEX JEPQ DFUS DFAT DFAS DFAI DFIV DFSVX DFFVX AVUS AVDE AVDV AVEM CGDV CGGR CGUS
 `.trim().split("\n")) { const at = line.lastIndexOf(":"); for (const s of line.slice(at + 1).trim().split(" ")) INDEX[s] = line.slice(0, at); }
+// Retirement-plan trusts with no public filing, matched to a fund that tracks the same index.
+const LIKE = {USEQF: "FSKAX"};
+// Share classes hold the same things, so VTSAX uses VTI's data.
+if (DATA) {
+  const sets = {}; for (const [s, f] of Object.entries(DATA.also || {})) { DATA.funds[s] = DATA.funds[f]; (sets[f] ||= [f]).push(s); }
+  for (const set of Object.values(sets)) { const n = set.map(s => INDEX[s]).find(n => n != null); if (n != null) for (const s of set) INDEX[s] = n; }
+}
 const indexOf = f => own(INDEX, f) ? INDEX[f] || "Actively managed" : "Index not listed";
 let rows = [], state = null;
 let aliases = {};
@@ -280,7 +341,7 @@ function parseTyped(text) {
 
 // ---------- what each holding is ----------
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const known = s => !!s && (CASH.has(s) || METAL.has(s) || own(DATA.funds, s) || own(DATA.tickers, s));
+const known = s => !!s && (CASH.has(s) || METAL.has(s) || own(DATA.funds, s) || own(LIKE, s) || own(DATA.tickers, s));
 const aliasKey = r => r.symbol || r.name;
 function resolve(r) {
   const alias = own(aliases, aliasKey(r)) ? aliases[aliasKey(r)] : null;
@@ -289,6 +350,7 @@ function resolve(r) {
   if (CASH.has(s)) return {kind: "cash"};
   if (METAL.has(s)) return {kind: "metal"};
   if (own(DATA.funds, s)) return {kind: "fund", fund: s};
+  if (own(LIKE, s) && own(DATA.funds, LIKE[s])) return {kind: "fund", fund: LIKE[s]};
   if (own(DATA.tickers, s)) return {kind: "stock", key: typeof DATA.tickers[s] === "number" ? DATA.tickers[s] : "T" + s};
   return {kind: "unknown"};
 }
@@ -404,7 +466,7 @@ function option(select, value, text, chosen) { const o = el("option", text); o.v
 
 function drawRows() {
   const body = $("rows"); body.replaceChildren();
-  const fundList = Object.keys(DATA.funds).sort();
+  const fundList = Object.keys(DATA.funds).filter(t => !own(DATA.also || {}, t)).sort();
   rows.forEach(r => {
     const tr = el("tr", null, r.on ? "" : "off"), box = el("input"); box.type = "checkbox"; box.checked = r.on; box.setAttribute("aria-label", "Count " + r.name);
     box.onchange = () => { r.on = box.checked; refresh(); };
@@ -449,15 +511,22 @@ function refresh() {
   const held = new Map(); for (const r of rows) if (r.on && r.value > 0) { const direct = resolve(r).kind === "stock", n = direct ? "Held directly" : r.symbol === "CASH" ? "Cash" : r.symbol || r.name; held.set(n, (held.get(n) || 0) + r.value / total); }
   const free = [1, 2, 3, 4, 5, 6, 7].map(n => `var(--s${n})`).filter(c => !Object.values(color).includes(c));
   const holdings = [...held].sort((a, b) => b[1] - a[1]).map(([name, v]) => ({name, v, color: color[name] ? (color[name] === "var(--s0)" ? null : color[name]) : free.shift()}));
-  const tracked = new Map(); let loose = 0;
-  for (const r of rows) if (r.on && r.value > 0) { const f = resolve(r).fund, n = f && INDEX[f]; if (n) tracked.set(n, (tracked.get(n) || 0) + r.value / total); else loose += r.value / total; }
-  const indexes = [...tracked].sort((a, b) => b[1] - a[1]).map(([name, v], i) => ({name, v, color: slot(i)}));
+  const tracked = new Map(), rest = {active: 0, stock: 0, cash: 0, none: 0, unlisted: 0};
+  for (const r of rows) if (r.on && r.value > 0) {
+    const what = resolve(r), f = what.fund, v = r.value / total;
+    if (f && INDEX[f]) tracked.set(INDEX[f], (tracked.get(INDEX[f]) || 0) + v);
+    else rest[f ? (own(INDEX, f) ? "active" : "unlisted") : what.kind === "stock" || what.kind === "cash" ? what.kind : what.kind === "unknown" ? "unlisted" : "none"] += v;
+  }
+  const ranked = [...tracked].sort((a, b) => b[1] - a[1]), indexes = ranked.slice(0, 7).map(([name, v], i) => ({name, v, color: slot(i)}));
+  if (ranked.length > 7) indexes.push({name: ranked.length === 8 ? ranked[7][0] : `${ranked.length - 7} other indexes`, v: ranked.slice(7).reduce((a, x) => a + x[1], 0), color: "var(--s0)"});
+  const gray = n => `color-mix(in srgb, var(--s0) ${n}%, var(--page))`;
+  indexes.push(...[["Active funds", rest.active, 80], ["Individual stocks", rest.stock, 62], ["Cash", rest.cash, 46], ["Bonds, gold and other", rest.none, 34], ["Unknown", rest.unlisted, 24]].map(([name, v, n]) => ({name, v, color: gray(n)})));
   const mixColor = {large: slot(0), us: slot(0), mid: slot(1), small: slot(2), intl: slot(3), bond: slot(4), cash: slot(5), metal: slot(6)};
   const mix = mixture().map(m => ({...m, color: mixColor[m.k]})), part = (...keys) => mix.filter(m => keys.includes(m.k)), abroad = {};
   const domestic = part("large", "mid", "small", "us"), foreign = part("intl");
   for (const c of list) if (group(c.key) === "intl") { const n = country(issuer(c.key).country).replace(/ \(.*/, ""); abroad[n] = (abroad[n] || 0) + c.total; }
   $("pies").replaceChildren(pie("Holdings", "% of portfolio", holdings, n => `${n} others`),
-    ...(indexes.length ? [pie("Index tracked", "% of portfolio", [...indexes, {name: "No index", v: loose}], n => loose ? "Other indexes and no index" : `${n} others`)] : []),
+    ...(ranked.length ? [pie("Index tracked", "% of portfolio", indexes)] : []),
     pie("Asset mix", "% of portfolio", mix.filter(m => m.v > .0005), () => "Other and unclassified"),
     ...(domestic.length || foreign.length ? [pie("US vs. international", "% of stocks", [{name: "US", v: domestic.reduce((a, m) => a + m.v, 0), color: slot(0)}, ...foreign.map(m => ({...m, name: "International"}))])] : []),
     ...(domestic.length ? [pie("US company size", "% of US stocks", domestic.map(m => ({...m, name: m.name.replace("US l", "L").replace("US m", "M").replace("US s", "S")})))] : []),
