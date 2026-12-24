@@ -51,6 +51,7 @@ textarea,input[type=search]{width:100%;background:var(--page);border:1px solid v
 .pie svg{width:100%;display:block}.pie path{stroke:var(--page);stroke-width:1.5;stroke-linejoin:round}.pie path:hover{opacity:.82}
 .key{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:0 9px;align-items:center;font-size:14px;line-height:1.75}
 .key i{width:10px;height:10px;border-radius:2px}
+.key .name{white-space:normal;line-height:1.3;padding:3px 0}
 /* tables */
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;color:var(--ink2);font-weight:500;font-size:13px;border-bottom:1px solid var(--line)}
@@ -116,6 +117,62 @@ const $ = id => document.getElementById(id);
 const CASH = new Set("CASH SPAXX FDRXX FZFXX SPRXX FZDXX FDLXX FTEXX FCASH CORE VMFXX VMRXX VUSXX SWVXX SNSXX SNVXX SNOXX SGOV BIL TTTXX".split(" "));
 const METAL = new Set("GLD GLDM IAU IAUM SGOL SLV SIVR PPLT IBIT FBTC GBTC BITB ARKB ETHA FETH ETHE".split(" "));
 const KINDS = {stock:"Stocks", bond:"Bonds", cash:"Cash and money market", metal:"Gold, metals and crypto", other:"Other", unknown:"Unclassified"};
+// The index each fund tracks. Filings don't include it, so add a line here for each new fund. "" means actively managed.
+const INDEX = {};
+for (const line of `
+S&P 500: FXAIX VOO VFIAX IVV SPY SWPPX
+S&P 500 Equal Weight: RSP
+S&P MidCap 400: MDY
+S&P Total Market: ITOT
+S&P US Dividend Growers: VIG
+S&P Technology Select Sector: XLK
+Dow Jones Industrial Average: DIA
+Dow Jones US Total Stock Market: FSKAX SWTSX
+Dow Jones US Broad Stock Market: SCHB
+Dow Jones US Large-Cap: SCHX
+Dow Jones US Large-Cap Growth: SCHG
+Dow Jones US Dividend 100: SCHD
+Morningstar US Total Market: VTI VTSAX
+Morningstar US Large Cap Growth: VUG VIGAX
+Morningstar US Large Cap Value: VTV
+Morningstar US Mid Cap: VO
+Morningstar US Small Cap: VB
+Morningstar US Dividend Growth: DGRO
+Fidelity US Total Investable Market: FZROX
+Fidelity US Large Cap: FNILX
+Fidelity US Extended Market: FZIPX
+Fidelity Global ex US: FZILX
+Russell 1000 Growth: FSPGX IWF
+Russell 1000 Value: FLCOX IWD
+Russell 1000 Technology Capped: IYW
+Russell Midcap: FSMDX
+Russell 2000: FSSNX IWM
+Nasdaq-100: QQQ QQQM
+MSCI EAFE: FSPSX EFA SWISX
+MSCI EAFE IMI: IEFA
+MSCI ACWI ex USA IMI: FTIHX IXUS
+MSCI Emerging Markets: FPADX EEM
+MSCI Emerging Markets IMI: IEMG
+MSCI USA Quality: QUAL
+MSCI USA Minimum Volatility: USMV
+MSCI US IMI Technology 25/50: FTEC VGT
+MSCI US IMI Real Estate 25/50: VNQ
+FTSE Global All Cap: VT
+FTSE Global All Cap ex US: VXUS VTIAX
+FTSE Developed ex US All Cap: VEA
+FTSE Developed ex US: SCHF
+FTSE Emerging Markets All Cap: VWO
+FTSE High Dividend Yield: VYM
+NYSE Semiconductor: SOXX
+MVIS US Listed Semiconductor 25: SMH
+Bloomberg US Aggregate Bond: FXNAX AGG
+Bloomberg US Aggregate Float Adjusted: BND VBTLX
+Bloomberg Global Aggregate ex-USD: BNDX
+Bloomberg US 5-10 Year Corporate Bond: VCIT
+Bloomberg US TIPS: SCHP
+: FCNTX FBGRX FSELX FBALX VWELX ARKK DFAC AVUV JEPI
+`.trim().split("\n")) { const at = line.lastIndexOf(":"); for (const s of line.slice(at + 1).trim().split(" ")) INDEX[s] = line.slice(0, at); }
+const indexOf = f => own(INDEX, f) ? INDEX[f] || "Actively managed" : "Index not listed";
 let rows = [], state = null;
 let aliases = {};
 try { aliases = JSON.parse(localStorage.getItem("treat-as") || "{}"); } catch {}
@@ -392,11 +449,15 @@ function refresh() {
   const held = new Map(); for (const r of rows) if (r.on && r.value > 0) { const direct = resolve(r).kind === "stock", n = direct ? "Held directly" : r.symbol === "CASH" ? "Cash" : r.symbol || r.name; held.set(n, (held.get(n) || 0) + r.value / total); }
   const free = [1, 2, 3, 4, 5, 6, 7].map(n => `var(--s${n})`).filter(c => !Object.values(color).includes(c));
   const holdings = [...held].sort((a, b) => b[1] - a[1]).map(([name, v]) => ({name, v, color: color[name] ? (color[name] === "var(--s0)" ? null : color[name]) : free.shift()}));
+  const tracked = new Map(); let loose = 0;
+  for (const r of rows) if (r.on && r.value > 0) { const f = resolve(r).fund, n = f && INDEX[f]; if (n) tracked.set(n, (tracked.get(n) || 0) + r.value / total); else loose += r.value / total; }
+  const indexes = [...tracked].sort((a, b) => b[1] - a[1]).map(([name, v], i) => ({name, v, color: slot(i)}));
   const mixColor = {large: slot(0), us: slot(0), mid: slot(1), small: slot(2), intl: slot(3), bond: slot(4), cash: slot(5), metal: slot(6)};
   const mix = mixture().map(m => ({...m, color: mixColor[m.k]})), part = (...keys) => mix.filter(m => keys.includes(m.k)), abroad = {};
   const domestic = part("large", "mid", "small", "us"), foreign = part("intl");
   for (const c of list) if (group(c.key) === "intl") { const n = country(issuer(c.key).country).replace(/ \(.*/, ""); abroad[n] = (abroad[n] || 0) + c.total; }
   $("pies").replaceChildren(pie("Holdings", "% of portfolio", holdings, n => `${n} others`),
+    ...(indexes.length ? [pie("Index tracked", "% of portfolio", [...indexes, {name: "No index", v: loose}], n => loose ? "Other indexes and no index" : `${n} others`)] : []),
     pie("Asset mix", "% of portfolio", mix.filter(m => m.v > .0005), () => "Other and unclassified"),
     ...(domestic.length || foreign.length ? [pie("US vs. international", "% of stocks", [{name: "US", v: domestic.reduce((a, m) => a + m.v, 0), color: slot(0)}, ...foreign.map(m => ({...m, name: "International"}))])] : []),
     ...(domestic.length ? [pie("US company size", "% of US stocks", domestic.map(m => ({...m, name: m.name.replace("US l", "L").replace("US m", "M").replace("US s", "S")})))] : []),
@@ -442,11 +503,11 @@ function sheets() {
   if (stock) summary.push(["Companies", list.length], ["Top 10", P(sum(list.slice(0, 10)))], ["Largest", P(list[0].total)], ["Largest company", issuer(list[0].key).name], ["Held more than once", P(sum(list.filter(c => c.by.size > 1)))]);
   const mix = [["Asset", "% of portfolio", "Value"], ...mixture().map(m => [m.name, P(m.v), M(m.v * total)])];
   const elsewhere = new Map(repeat.map(r => [r.s.label, r.v]));
-  const holdings = [["Ticker", "Holding", "Counted", "Value", "% of portfolio", "Treated as", "% held elsewhere", "Filing date"], ...rows.map(r => {
+  const holdings = [["Ticker", "Holding", "Counted", "Value", "% of portfolio", "Treated as", "Index tracked", "% held elsewhere", "Filing date"], ...rows.map(r => {
     const on = r.on && r.value > 0, what = resolve(r), f = what.fund;
     return [r.symbol, r.symbol === r.name && own(DATA.funds, r.symbol) ? fundName(r.symbol) : r.name, on ? "Yes" : "No", M(r.value), on ? P(r.value / total) : null,
       f ? (f === r.symbol ? "Fund" : "Like " + f) : what.kind === "stock" ? "Single stock" : what.kind === "unknown" ? "Not recognized" : KINDS[what.kind],
-      on && f && elsewhere.has(r.symbol || r.name) ? P(elsewhere.get(r.symbol || r.name)) : null, f ? {v: Date.parse(DATA.funds[f].d) / 864e5 + 25569, s: DAY} : null]; })];
+      f ? indexOf(f) : null, on && f && elsewhere.has(r.symbol || r.name) ? P(elsewhere.get(r.symbol || r.name)) : null, f ? {v: Date.parse(DATA.funds[f].d) / 864e5 + 25569, s: DAY} : null]; })];
   const via = sources.filter(s => elsewhere.has(s.label));
   const companies = [["Company", "Country", "Group", "% of portfolio", "Value", "Times held", ...via.map(s => s.label)],
     ...list.map(c => { const i = issuer(c.key); return [i.name, country(i.country), GROUPS[group(c.key)] || "Unclassified", P(c.total), M(c.total * total), c.by.size, ...via.map(s => c.by.has(s.label) ? P(c.by.get(s.label)) : null)]; })];
